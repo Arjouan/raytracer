@@ -50,3 +50,37 @@ Color Scene::traceRay(const Ray& ray) const {
 const std::vector<std::shared_ptr<IPrimitive>>& Scene::getPrimitives() const {
     return _primitives;
 }
+
+void Scene::setCamera(const std::shared_ptr<Camera>& camera) {
+    _camera = camera;
+}
+
+std::shared_ptr<Camera> Scene::getCamera() const {
+    return _camera;
+}
+
+
+void Scene::render(const std::string& filename, int width, int height) {
+    std::ofstream file(filename);
+    if (!file.is_open())
+        return;
+
+    file << "P3\n" << width << " " << height << "\n255\n";
+
+    auto cam = getCamera();
+    if (!cam)
+        return;
+
+    for (int y = 0; y < height; ++y) {
+        for (int x = 0; x < width; ++x) {
+            float u = static_cast<float>(x) / (width - 1);
+            float v = 1.0f - static_cast<float>(y) / height;
+            Ray ray = cam->generateRay(u, v);
+            Color col = traceRay(ray);
+            col.clamp();
+            file << static_cast<int>(col.r * 255) << " "
+                 << static_cast<int>(col.g * 255) << " "
+                 << static_cast<int>(col.b * 255) << "\n";
+        }
+    }
+}

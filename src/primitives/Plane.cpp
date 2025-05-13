@@ -13,7 +13,7 @@ Plane::Plane(const Vector3D& point, const Vector3D& normal, const IMaterial* mat
 
 std::optional<HitRecord> Plane::intersect(const Ray& ray) const {
     float denom = _normal.dot(ray.direction);
-    if (std::fabs(denom) > 1e-6) { // Évite les divisions par zéro (ray parallèle au plan)
+    if (std::fabs(denom) > 1e-6) {
         float t = (_point - ray.origin).dot(_normal) / denom;
         if (t >= 0.001f) {
             Vector3D hitPoint = ray.pointAt(t);

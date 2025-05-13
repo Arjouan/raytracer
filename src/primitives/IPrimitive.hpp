@@ -8,17 +8,8 @@
 #pragma once
 
 #include "core/Ray.hpp"
-#include "core/Vector3D.hpp"
-#include "core/Color.hpp"
-#include "materials/IMaterial.hpp"
+#include "core/HitRecord.hpp"
 #include <optional>
-
-struct HitRecord {
-    float t; // distance au point d'intersection
-    Vector3D point;
-    Vector3D normal;
-    const IMaterial* material;
-};
 
 class IPrimitive {
 public:

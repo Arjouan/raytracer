@@ -9,6 +9,7 @@
 
 #include <vector>
 #include <memory>
+#include <fstream>
 #include "primitives/IPrimitive.hpp"
 #include "lights/ILight.hpp"
 #include "camera/Camera.hpp"
@@ -21,6 +22,9 @@ public:
     void addPrimitive(std::shared_ptr<IPrimitive> primitive);
     void addLight(std::shared_ptr<ILight> light);
     void setAmbientLight(float intensity);
+    void setCamera(const std::shared_ptr<Camera>& camera);
+    void render(const std::string& filename, int width, int height);
+    std::shared_ptr<Camera> getCamera() const;
 
     Color traceRay(const Ray& ray) const;
 
@@ -30,4 +34,5 @@ private:
     std::vector<std::shared_ptr<IPrimitive>> _primitives;
     std::vector<std::shared_ptr<ILight>> _lights;
     float _ambientIntensity;
+    std::shared_ptr<Camera> _camera;
 };
