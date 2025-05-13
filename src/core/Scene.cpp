@@ -1,0 +1,35 @@
+/*
+** EPITECH PROJECT, 2025
+** B-OOP-400-MAR-4-1-raytracer-sakhr.lameiti
+** File description:
+** Scene
+*/
+
+#include "core/Scene.hpp"
+
+Scene::Scene() : _ambientIntensity(0.2f) {}
+
+void Scene::addPrimitive(std::shared_ptr<IPrimitive> primitive) {
+    _primitives.push_back(primitive);
+}
+
+void Scene::setAmbientLight(float intensity) {
+    _ambientIntensity = intensity;
+}
+
+Color Scene::traceRay(const Ray& ray) const {
+    float closestT = std::numeric_limits<float>::max();
+    const IMaterial* hitMaterial = nullptr;
+
+    for (const auto& prim : _primitives) {
+        auto hit = prim->intersect(ray);
+        if (hit && hit->t < closestT) {
+            closestT = hit->t;
+            hitMaterial = hit->material;
+        }
+    }
+
+    if (hitMaterial)
+        return hitMaterial->shade(_ambientIntensity); // méthode à faire dans IMaterial
+    return Color(0, 0, 0); // fond noir
+}
