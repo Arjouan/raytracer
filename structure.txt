@@ -1,0 +1,38 @@
+.
+├── CMakeLists.txt
+├── src
+│   ├── camera
+│   │   ├── Camera.cpp
+│   │   └── Camera.hpp
+│   ├── core
+│   │   ├── Color.cpp
+│   │   ├── Color.hpp
+│   │   ├── Ray.cpp
+│   │   ├── Ray.hpp
+│   │   ├── Scene.cpp
+│   │   ├── Scene.hpp
+│   │   ├── Vector3D.cpp
+│   │   └── Vector3D.hpp
+│   ├── lights
+│   │   ├── AmbientLight.cpp
+│   │   ├── AmbientLight.hpp
+│   │   ├── DirectionalLight.cpp
+│   │   ├── DirectionalLight.hpp
+│   │   └── ILight.hpp
+│   ├── main.cpp
+│   ├── materials
+│   │   ├── FlatColor.cpp
+│   │   ├── FlatColor.hpp
+│   │   └── IMaterial.hpp
+│   ├── parser
+│   │   ├── SceneParser.cpp
+│   │   └── SceneParser.hpp
+│   └── primitives
+│       ├── IPrimitive.hpp
+│       ├── Plane.cpp
+│       ├── Plane.hpp
+│       ├── Sphere.cpp
+│       └── Sphere.hpp
+└── structure.txt
+
+8 directories, 28 files
