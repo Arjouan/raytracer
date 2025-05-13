@@ -26,9 +26,6 @@ add_executable(raytracer ${SOURCES})
 target_link_libraries(raytracer 
     Threads::Threads
     ${LIBCONFIG++_LIBRARIES}
-    sfml-graphics
-    sfml-window
-    sfml-system
 )
 
 # Création du répertoire plugins
