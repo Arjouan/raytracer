@@ -19,11 +19,15 @@ public:
     Scene();
 
     void addPrimitive(std::shared_ptr<IPrimitive> primitive);
+    void addLight(std::shared_ptr<ILight> light);
     void setAmbientLight(float intensity);
 
     Color traceRay(const Ray& ray) const;
 
+    const std::vector<std::shared_ptr<IPrimitive>>& getPrimitives() const;
+
 private:
     std::vector<std::shared_ptr<IPrimitive>> _primitives;
+    std::vector<std::shared_ptr<ILight>> _lights;
     float _ambientIntensity;
 };
