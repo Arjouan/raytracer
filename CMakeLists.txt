@@ -6,7 +6,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 #la je cherche les packages
 find_package(Threads REQUIRED)
-find_package(libconfig++ REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(LIBCONFIG++ REQUIRED libconfig++)
+include_directories(${LIBCONFIG++_INCLUDE_DIRS})
+link_directories(${LIBCONFIG++_LIBRARY_DIRS})
 find_package(SFML 2.5 COMPONENTS graphics window system REQUIRED)
 
 #repo d'inclusion
@@ -22,7 +25,7 @@ add_executable(raytracer ${SOURCES})
 #lib a lier
 target_link_libraries(raytracer 
     Threads::Threads
-    config++
+    ${LIBCONFIG++_LIBRARIES}
     sfml-graphics
     sfml-window
     sfml-system
