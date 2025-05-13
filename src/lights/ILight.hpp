@@ -11,6 +11,7 @@
 #include "core/Color.hpp"
 #include "primitives/IPrimitive.hpp"
 #include <vector>
+class Scene;
 
 class ILight {
 public:

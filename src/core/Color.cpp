@@ -5,31 +5,37 @@
 ** Color
 */
 
-#include "core/Color.hpp"
+#include "Color.hpp"
 #include <algorithm>
 
 Color::Color() : r(0), g(0), b(0) {}
 
-Color::Color(uint8_t r, uint8_t g, uint8_t b) : r(r), g(g), b(b) {}
+Color::Color(float red, float green, float blue)
+    : r(red), g(green), b(blue) {}
 
 Color Color::operator+(const Color& other) const {
-    Color result(r + other.r, g + other.g, b + other.b);
-    result.clamp();
-    return result;
+    return Color(r + other.r, g + other.g, b + other.b);
 }
 
 Color Color::operator*(float scalar) const {
-    Color result(
-        static_cast<uint8_t>(r * scalar),
-        static_cast<uint8_t>(g * scalar),
-        static_cast<uint8_t>(b * scalar)
-    );
-    result.clamp();
-    return result;
+    return Color(r * scalar, g * scalar, b * scalar);
+}
+
+Color Color::operator*(const Color& other) const {
+    return Color(r * other.r, g * other.g, b * other.b);
+}
+
+bool Color::operator==(const Color& other) const {
+    return r == other.r && g == other.g && b == other.b;
 }
 
 void Color::clamp() {
-    r = std::min(static_cast<uint8_t>(255), r);
-    g = std::min(static_cast<uint8_t>(255), g);
-    b = std::min(static_cast<uint8_t>(255), b);
+    r = std::clamp(r, 0.0f, 1.0f);
+    g = std::clamp(g, 0.0f, 1.0f);
+    b = std::clamp(b, 0.0f, 1.0f);
+}
+
+std::ostream& operator<<(std::ostream& os, const Color& color) {
+    os << "(" << color.r << ", " << color.g << ", " << color.b << ")";
+    return os;
 }

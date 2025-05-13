@@ -19,6 +19,7 @@ class Vector3D {
 
         Vector3D operator+(const Vector3D& other) const;
         Vector3D operator-(const Vector3D& other) const;
+        Vector3D operator-() const; // opérateur unaire négatif
         Vector3D operator*(float scalar) const;
         Vector3D operator/(float scalar) const;
 

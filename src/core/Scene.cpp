@@ -38,11 +38,15 @@ Color Scene::traceRay(const Ray& ray) const {
     if (!hitMaterial)
         return Color(0, 0, 0); // fond noir
 
-    Color color = hitMaterial->shade(_ambientIntensity);
+    Color baseColor = hitMaterial->shade(1.0f);
+    Color color = baseColor * _ambientIntensity;
 
     for (const auto& light : _lights) {
         color = color + light->computeLighting(closestHit.point, closestHit.normal, *this);
     }
+        return color;
+    }
 
-    return color;
+const std::vector<std::shared_ptr<IPrimitive>>& Scene::getPrimitives() const {
+    return _primitives;
 }

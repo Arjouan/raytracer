@@ -5,42 +5,51 @@
 #include "primitives/Sphere.hpp"
 #include "primitives/Plane.hpp"
 #include "materials/FlatColor.hpp"
+#include "lights/DirectionalLight.hpp"
+
 #include <iostream>
 #include <memory>
 
 int main()
 {
-    const int width = 800;
-    const int height = 600;
-    const float fov = 90.0f;
+    const int width = 500;
+    const int height = 500;
+    const float fov = 60.0f;
     const float aspectRatio = static_cast<float>(width) / height;
 
-    // Création de la scène
     Scene scene;
-    scene.setAmbientLight(0.5f);
+    scene.setAmbientLight(0.2f); // lumière ambiante faible
 
     // Matériaux
-    auto redMat = std::make_shared<FlatColor>(Color(255, 0, 0));
-    auto blueMat = std::make_shared<FlatColor>(Color(80, 80, 255));
+    auto red = std::make_shared<FlatColor>(Color(255, 0, 0));
+    auto gray = std::make_shared<FlatColor>(Color(150, 150, 150));
 
-    // Sphère
+    // Sphère rouge (flottante pour ombre visible)
     scene.addPrimitive(std::make_shared<Sphere>(
-        Vector3D(0, 0, -100),
+        Vector3D(0, 10, -100), // y = 10 pour qu'elle projette une ombre
         30.0f,
-        redMat.get()
+        red.get()
     ));
 
-    // Plan (sol)
+    // Sol gris
     scene.addPrimitive(std::make_shared<Plane>(
-        Vector3D(0, -30, 0),      // point sur le plan
-        Vector3D(0, 1, 0),        // normale vers le haut
-        blueMat.get()
+        Vector3D(0, -30, 0),
+        Vector3D(0, 1, 0),
+        gray.get()
     ));
 
+    // Lumière directionnelle rasante venant de la gauche
+    auto sun = std::make_shared<DirectionalLight>(
+        Vector3D(-0.8f, -0.6f, -1).normalize(), // rasante et visible
+        1.2f,
+        Color(255, 255, 255)
+    );
+    scene.addLight(sun);
+
+    // Rendu pixel par pixel
     std::vector<Color> pixels;
     pixels.reserve(width * height);
 
-    // Rendu pixel par pixel
     for (int y = 0; y < height; ++y) {
         for (int x = 0; x < width; ++x) {
             float px = (2 * (x + 0.5f) / width - 1) * tan(fov * 0.5 * M_PI / 180.0f) * aspectRatio;
@@ -51,10 +60,10 @@ int main()
         }
     }
 
-    // Écriture dans le fichier .ppm
+    // Export PPM
     PPMWriter writer;
     writer.write("output.ppm", pixels, width, height);
-
     std::cout << "✅ Image générée : output.ppm" << std::endl;
+
     return 0;
 }

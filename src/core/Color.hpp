@@ -5,19 +5,27 @@
 ** Color
 */
 
+
 #pragma once
 
-#include <cstdint>
+#include <iostream>
 
 class Color {
 public:
-    uint8_t r, g, b;  // Valeurs de rouge, vert et bleu (0-255)
+    float r;
+    float g;
+    float b;
 
     Color();
-    Color(uint8_t r, uint8_t g, uint8_t b);
-    
-    Color operator+(const Color& other) const;  // Addition de couleurs
-    Color operator*(float scalar) const;  // Multiplication par un scalaire
-    
-    void clamp();  // Limite les valeurs entre 0 et 255
+    Color(float red, float green, float blue);
+
+    Color operator+(const Color& other) const;
+    Color operator*(float scalar) const;
+    Color operator*(const Color& other) const; // composante par composante
+    bool operator==(const Color& other) const;
+
+    void clamp(); // optionnel : force les composantes entre 0 et 1
 };
+
+// Pour l'affichage avec std::cout
+std::ostream& operator<<(std::ostream& os, const Color& color);
