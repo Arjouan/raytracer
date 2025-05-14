@@ -1,3 +1,12 @@
+/*
+** EPITECH PROJECT, 2025
+** B-OOP-400-MAR-4-1-raytracer-sakhr.lameiti
+** File description:
+** SceneParser
+*/
+
+#include "SceneParser.hpp"
+
 bool SceneParser::parse(const std::string& filename, Scene& scene)
 {
     libconfig::Config cfg;
