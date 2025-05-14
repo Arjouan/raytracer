@@ -104,3 +104,49 @@ bool SceneParser::parsePrimitives(const libconfig::Config& cfg, Scene& scene)
 
     return true;
 }
+
+bool SceneParser::parseLights(const libconfig::Config& cfg, Scene& scene)
+{
+    if (!cfg.exists("lights")) {
+        std::cerr << "Missing 'lights' section." << std::endl;
+        return false;
+    }
+
+    const libconfig::Setting& lights = cfg.lookup("lights");
+
+    // Ambient light
+    float ambientIntensity = 0.0f;
+    if (lights.lookupValue("ambient", ambientIntensity)) {
+        scene.setAmbientLight(std::make_shared<AmbientLight>(ambientIntensity));
+    }
+
+    // Directional lights
+    if (lights.exists("directional")) {
+        const libconfig::Setting& dirLights = lights["directional"];
+        for (int i = 0; i < dirLights.getLength(); ++i) {
+            const libconfig::Setting& d = dirLights[i];
+            float x, y, z;
+            d.lookupValue("x", x);
+            d.lookupValue("y", y);
+            d.lookupValue("z", z);
+
+            scene.addLight(std::make_shared<DirectionalLight>(Vector3D(x, y, z)));
+        }
+    }
+
+    // Point lights
+    if (lights.exists("point")) {
+        const libconfig::Setting& ptLights = lights["point"];
+        for (int i = 0; i < ptLights.getLength(); ++i) {
+            const libconfig::Setting& p = ptLights[i];
+            float x, y, z;
+            p.lookupValue("x", x);
+            p.lookupValue("y", y);
+            p.lookupValue("z", z);
+
+            scene.addLight(std::make_shared<PointLight>(Vector3D(x, y, z)));
+        }
+    }
+
+    return true;
+}
