@@ -5,7 +5,17 @@
 ** SceneParser
 */
 
-#include "SceneParser.hpp"
+#include "parser/SceneParser.hpp"
+#include "core/Scene.hpp"
+#include "core/Vector3D.hpp"
+#include "core/Color.hpp"
+#include "camera/Camera.hpp"
+#include "materials/FlatColor.hpp"
+#include "primitives/Sphere.hpp"
+#include "primitives/Plane.hpp"
+#include "lights/DirectionalLight.hpp"
+#include <iostream>
+#include <memory>
 
 bool SceneParser::parse(const std::string& filename, Scene& scene)
 {
@@ -53,8 +63,10 @@ bool SceneParser::parseCamera(const libconfig::Config& cfg, Scene& scene)
     res.lookupValue("width", width);
     res.lookupValue("height", height);
 
-    Camera camera(position, rotation, fov, width, height);
+    float aspectRatio = static_cast<float>(width) / height;
+    auto camera = std::make_shared<Camera>(position, rotation, fov, aspectRatio);
     scene.setCamera(camera);
+
     return true;
 }
 
@@ -67,7 +79,7 @@ bool SceneParser::parsePrimitives(const libconfig::Config& cfg, Scene& scene)
 
     const libconfig::Setting& primitives = cfg.lookup("primitives");
 
-    // Parse spheres
+    // Spheres
     if (primitives.exists("spheres")) {
         const libconfig::Setting& spheres = primitives["spheres"];
         for (int i = 0; i < spheres.getLength(); ++i) {
@@ -85,11 +97,11 @@ bool SceneParser::parsePrimitives(const libconfig::Config& cfg, Scene& scene)
             color.lookupValue("b", cb);
 
             auto material = std::make_shared<FlatColor>(Color(cr, cg, cb));
-            scene.addPrimitive(std::make_shared<Sphere>(Vector3D(x, y, z), r, material));
+            scene.addPrimitive(std::make_shared<Sphere>(Vector3D(x, y, z), r, material.get()));
         }
     }
 
-    // Parse planes
+    // Planes
     if (primitives.exists("planes")) {
         const libconfig::Setting& planes = primitives["planes"];
         for (int i = 0; i < planes.getLength(); ++i) {
@@ -107,7 +119,18 @@ bool SceneParser::parsePrimitives(const libconfig::Config& cfg, Scene& scene)
             color.lookupValue("b", cb);
 
             auto material = std::make_shared<FlatColor>(Color(cr, cg, cb));
-            scene.addPrimitive(std::make_shared<Plane>(axis, position, material));
+
+            Vector3D normal;
+            if (axis == "X") normal = Vector3D(1, 0, 0);
+            else if (axis == "Y") normal = Vector3D(0, 1, 0);
+            else if (axis == "Z") normal = Vector3D(0, 0, 1);
+            else {
+                std::cerr << "❌ Unknown axis: " << axis << std::endl;
+                return false;
+            }
+
+            Vector3D point = normal * position;
+            scene.addPrimitive(std::make_shared<Plane>(point, normal, material.get()));
         }
     }
 
@@ -126,7 +149,7 @@ bool SceneParser::parseLights(const libconfig::Config& cfg, Scene& scene)
     // Ambient light
     float ambientIntensity = 0.0f;
     if (lights.lookupValue("ambient", ambientIntensity)) {
-        scene.setAmbientLight(std::make_shared<AmbientLight>(ambientIntensity));
+        scene.setAmbientLight(ambientIntensity);
     }
 
     // Directional lights
@@ -139,21 +162,7 @@ bool SceneParser::parseLights(const libconfig::Config& cfg, Scene& scene)
             d.lookupValue("y", y);
             d.lookupValue("z", z);
 
-            scene.addLight(std::make_shared<DirectionalLight>(Vector3D(x, y, z)));
-        }
-    }
-
-    // Point lights
-    if (lights.exists("point")) {
-        const libconfig::Setting& ptLights = lights["point"];
-        for (int i = 0; i < ptLights.getLength(); ++i) {
-            const libconfig::Setting& p = ptLights[i];
-            float x, y, z;
-            p.lookupValue("x", x);
-            p.lookupValue("y", y);
-            p.lookupValue("z", z);
-
-            scene.addLight(std::make_shared<PointLight>(Vector3D(x, y, z)));
+            scene.addLight(std::make_shared<DirectionalLight>(Vector3D(x, y, z), 1.0f, Color(255, 255, 255)));
         }
     }
 

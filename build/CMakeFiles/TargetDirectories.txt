@@ -1,3 +1,0 @@
-/Users/sakhrlameiti/Desktop/tek2/projet/B-OOP-400-MAR-4-1-raytracer-sakhr.lameiti/build/CMakeFiles/raytracer.dir
-/Users/sakhrlameiti/Desktop/tek2/projet/B-OOP-400-MAR-4-1-raytracer-sakhr.lameiti/build/CMakeFiles/edit_cache.dir
-/Users/sakhrlameiti/Desktop/tek2/projet/B-OOP-400-MAR-4-1-raytracer-sakhr.lameiti/build/CMakeFiles/rebuild_cache.dir

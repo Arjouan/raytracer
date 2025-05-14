@@ -10,7 +10,7 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(LIBCONFIG++ REQUIRED libconfig++)
 include_directories(${LIBCONFIG++_INCLUDE_DIRS})
 link_directories(${LIBCONFIG++_LIBRARY_DIRS})
-find_package(SFML 2.5 COMPONENTS graphics window system REQUIRED)
+#find_package(SFML 2.5 COMPONENTS graphics window system REQUIRED)
 
 #repo d'inclusion
 include_directories(${CMAKE_SOURCE_DIR}/include)

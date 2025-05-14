@@ -16,6 +16,7 @@ public:
 
     Ray getRay(float u, float v) const;
     Ray generateRay(float u, float v) const;
+    Vector3D getPosition() const;
 
 private:
     Vector3D _origin;

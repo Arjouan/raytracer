@@ -33,3 +33,7 @@ Ray Camera::generateRay(float u, float v) const {
     Vector3D pixelDirection = (_lowerLeftCorner + _horizontal * u + _vertical * v - _origin).normalize();
     return Ray(_origin, pixelDirection);
 }
+
+Vector3D Camera::getPosition() const {
+    return _origin;
+}
