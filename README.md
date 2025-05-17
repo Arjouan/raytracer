@@ -102,7 +102,8 @@ lights : {
   convert output.ppm output.png
   ```
 or by doing :
-``` xdg-open output.ppm
+```
+ xdg-open output.ppm
 ```
 in the terminal
 
