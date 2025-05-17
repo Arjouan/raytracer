@@ -1,7 +1,7 @@
 # Raytracer
 
-A simple C++ raytracer project (EPITECH B-OOP-400)
-Author: Sakhr Lameiti
+A C++ raytracer project (EPITECH B-OOP-400)
+Authors : Sakhr Lameiti, Ouassim Abdi, Robin Estebe, Arnaud Jouan
 
 ---
 
