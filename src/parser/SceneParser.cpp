@@ -16,6 +16,7 @@
 #include "lights/DirectionalLight.hpp"
 #include <iostream>
 #include <memory>
+#include <vector>
 
 bool SceneParser::parse(const std::string& filename, Scene& scene)
 {
@@ -45,7 +46,7 @@ bool SceneParser::parseCamera(const libconfig::Config& cfg, Scene& scene)
 
     const libconfig::Setting& cam = cfg.lookup("camera");
 
-    Vector3D position, rotation;
+    Vector3D position, lookAt;
     double fov = 60.0;
     int width = 800, height = 600;
 
@@ -53,9 +54,9 @@ bool SceneParser::parseCamera(const libconfig::Config& cfg, Scene& scene)
     cam.lookupValue("position.y", position.y);
     cam.lookupValue("position.z", position.z);
 
-    cam.lookupValue("rotation.x", rotation.x);
-    cam.lookupValue("rotation.y", rotation.y);
-    cam.lookupValue("rotation.z", rotation.z);
+    cam.lookupValue("lookAt.x", lookAt.x);
+    cam.lookupValue("lookAt.y", lookAt.y);
+    cam.lookupValue("lookAt.z", lookAt.z);
 
     cam.lookupValue("fieldOfView", fov);
 
@@ -64,7 +65,7 @@ bool SceneParser::parseCamera(const libconfig::Config& cfg, Scene& scene)
     res.lookupValue("height", height);
 
     float aspectRatio = static_cast<float>(width) / height;
-    auto camera = std::make_shared<Camera>(position, rotation, fov, aspectRatio);
+    auto camera = std::make_shared<Camera>(position, lookAt, fov, aspectRatio);
     scene.setCamera(camera);
 
     return true;
@@ -76,8 +77,8 @@ bool SceneParser::parsePrimitives(const libconfig::Config& cfg, Scene& scene)
         std::cerr << "Missing 'primitives' section." << std::endl;
         return false;
     }
-
     const libconfig::Setting& primitives = cfg.lookup("primitives");
+    static std::vector<std::shared_ptr<FlatColor>> materials;
 
     // Spheres
     if (primitives.exists("spheres")) {
@@ -97,6 +98,7 @@ bool SceneParser::parsePrimitives(const libconfig::Config& cfg, Scene& scene)
             color.lookupValue("b", cb);
 
             auto material = std::make_shared<FlatColor>(Color(cr, cg, cb));
+            materials.push_back(material); // keep alive
             scene.addPrimitive(std::make_shared<Sphere>(Vector3D(x, y, z), r, material.get()));
         }
     }
@@ -119,6 +121,7 @@ bool SceneParser::parsePrimitives(const libconfig::Config& cfg, Scene& scene)
             color.lookupValue("b", cb);
 
             auto material = std::make_shared<FlatColor>(Color(cr, cg, cb));
+            materials.push_back(material); // keep alive
 
             Vector3D normal;
             if (axis == "X") normal = Vector3D(1, 0, 0);
