@@ -58,11 +58,24 @@ int main(int ac, char **av)
             Color(255, 255, 255)
         );
         scene.addLight(sun);
+
+        //Camera
+        scene.setCamera(std::make_shared<Camera>(
+            Vector3D(0, 0, 0),         // position
+            Vector3D(0, 0, -1),        // lookAt
+            fov,
+            aspectRatio
+        ));
     }
 
     // Rendu pixel par pixel
     std::vector<Color> pixels;
     pixels.reserve(width * height);
+    auto camera = scene.getCamera();
+    if (!camera) {
+        std::cerr << "❌ No camera set in the scene!" << std::endl;
+        return 84;
+    }
     Vector3D cameraPos = scene.getCamera()->getPosition();
 
     for (int y = 0; y < height; ++y) {
