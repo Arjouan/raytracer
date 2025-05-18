@@ -50,6 +50,21 @@ bool SceneParser::parseCamera(const libconfig::Config& cfg, Scene& scene)
     double fov = 60.0;
     int width = 800, height = 600;
 
+    if (!cam.exists("position")) {
+        std::cerr << "❌ Missing 'position' in camera section." << std::endl;
+        return false;
+    }
+
+    if (!cam.exists("lookAt")) {
+        std::cerr << "❌ Missing 'lookAt' in camera section." << std::endl;
+        return false;
+    }
+
+    if (!cam.exists("resolution")) {
+        std::cerr << "❌ Missing 'resolution' in camera section." << std::endl;
+        return false;
+    }
+
     cam.lookupValue("position.x", position.x);
     cam.lookupValue("position.y", position.y);
     cam.lookupValue("position.z", position.z);
