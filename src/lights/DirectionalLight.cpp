@@ -26,7 +26,5 @@ Color DirectionalLight::computeLighting(const Vector3D& point, const Vector3D& n
 
     // Calcule l'intensité lumineuse en fonction de l'angle d'incidence
     float dot = std::max(0.f, normal.dot(-_direction));
-    std::cout << "[DEBUG] LUMIÈRE : dot=" << dot << " => " << (_color * (_intensity * dot)) << std::endl;
-
     return _color * (_intensity * dot);
 }
