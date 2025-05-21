@@ -9,12 +9,12 @@
 #include <cmath>
 #include <limits>
 
-Cone::Cone(const Vector3D& apex, float height, float radius, const IMaterial* material)
-    : _apex(apex), _height(height), _radius(radius), _material(material) {}
+Cone::Cone(Vector3D origin, float radius, float height, std::shared_ptr<IMaterial> material)
+    : _origin(origin), _radius(radius), _height(height), _material(std::move(material)) {}
 
 std::optional<HitRecord> Cone::intersect(const Ray& ray) const {
     Vector3D dir = ray.direction;
-    Vector3D co = ray.origin - _apex;
+    Vector3D co = ray.origin - _origin;
 
     float k = (_radius / _height) * (_radius / _height);
     float dx = dir.x, dy = dir.y, dz = dir.z;
@@ -37,14 +37,14 @@ std::optional<HitRecord> Cone::intersect(const Ray& ray) const {
         return std::nullopt;
 
     Vector3D point = ray.pointAt(t);
-    float y = point.y - _apex.y;
+    float y = point.y - _origin.y;
 
-    // 👇 On valide les intersections entre apex et hauteur (vers le haut)
+    //  On valide les intersections entre apex et hauteur (vers le haut)
     if (y < 0 || y > _height)
         return std::nullopt;
 
-    // 👇 Normale orientée vers l'extérieur du cône (vers le haut)
-    Vector3D normal = point - _apex;
+    // Normale orientée vers l'extérieur du cône (vers le haut)
+    Vector3D normal = point - _origin;
     normal.y = -(_radius / _height) * std::sqrt(normal.x * normal.x + normal.z * normal.z);
     normal = normal.normalize();
 

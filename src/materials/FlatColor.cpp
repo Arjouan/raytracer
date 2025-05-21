@@ -7,9 +7,8 @@
 
 #include "materials/FlatColor.hpp"
 
-FlatColor::FlatColor(const Color& color)
-    : _color(color) {}
+FlatColor::FlatColor(const Color& color) : _color(color) {}
 
-Color FlatColor::shade(float /*ambientIntensity*/) const {
-    return _color;
+Color FlatColor::shade(float intensity) const {
+    return _color * intensity;
 }

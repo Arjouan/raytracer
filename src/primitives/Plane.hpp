@@ -11,12 +11,13 @@
 
 class Plane : public IPrimitive {
 public:
-    Plane(const Vector3D& point, const Vector3D& normal, const IMaterial* material);
+    Plane(const Vector3D& point, const Vector3D& normal, std::shared_ptr<IMaterial> material);
 
     std::optional<HitRecord> intersect(const Ray& ray) const override;
 
 private:
     Vector3D _point;       // Un point sur le plan
     Vector3D _normal;      // Normale du plan (doit être normalisée)
-    const IMaterial* _material;
+    std::shared_ptr<IMaterial> _material;
+
 };

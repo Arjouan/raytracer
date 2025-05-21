@@ -8,8 +8,8 @@
 #include "primitives/Plane.hpp"
 #include <cmath>
 
-Plane::Plane(const Vector3D& point, const Vector3D& normal, const IMaterial* material)
-    : _point(point), _normal(normal.normalize()), _material(material) {}
+Plane::Plane(const Vector3D& point, const Vector3D& normal, std::shared_ptr<IMaterial> material)
+    : _point(point), _normal(normal.normalize()), _material(std::move(material)) {}
 
 std::optional<HitRecord> Plane::intersect(const Ray& ray) const {
     float denom = _normal.dot(ray.direction);

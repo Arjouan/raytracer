@@ -8,12 +8,13 @@
 #pragma once
 
 #include "core/Vector3D.hpp"
-#include "core/Color.hpp"
-#include "materials/IMaterial.hpp"
+#include <memory>
+
+class IMaterial;
 
 struct HitRecord {
     float t;
     Vector3D point;
     Vector3D normal;
-    const IMaterial* material;
+    std::shared_ptr<IMaterial> material;
 };

@@ -9,11 +9,11 @@
 #include <cmath>
 #include <limits>
 
-Cylinder::Cylinder(const Vector3D& center, float radius, float height, const IMaterial* material)
-    : _center(center), _radius(radius), _height(height), _material(material) {}
+Cylinder::Cylinder(const Vector3D& center, float radius, float height, std::shared_ptr<IMaterial> material)
+    : _origin(center), _radius(radius), _height(height), _material(std::move(material)) {}
 
 std::optional<HitRecord> Cylinder::intersect(const Ray& ray) const {
-    Vector3D oc = ray.origin - _center;
+    Vector3D oc = ray.origin - _origin;
     float a = ray.direction.x * ray.direction.x + ray.direction.z * ray.direction.z;
     float b = 2 * (oc.x * ray.direction.x + oc.z * ray.direction.z);
     float c = oc.x * oc.x + oc.z * oc.z - _radius * _radius;
@@ -33,11 +33,11 @@ std::optional<HitRecord> Cylinder::intersect(const Ray& ray) const {
         return std::nullopt;
 
     Vector3D point = ray.pointAt(t);
-    float y = point.y - _center.y;
+    float y = point.y - _origin.y;
     if (y < 0 || y > _height)
         return std::nullopt;
 
-    Vector3D normal = Vector3D(point.x - _center.x, 0, point.z - _center.z).normalize();
+    Vector3D normal = Vector3D(point.x - _origin.x, 0, point.z - _origin.z).normalize();
 
     return HitRecord{t, point, normal, _material};
 }

@@ -7,12 +7,13 @@
 
 #pragma once
 
+#include "core/Color.hpp"
 #include "materials/IMaterial.hpp"
 
 class FlatColor : public IMaterial {
 public:
-    FlatColor(const Color& color);
-    Color shade(float ambientIntensity) const override;
+    FlatColor(const Color &color);
+    Color shade(float intensity) const override;
 
 private:
     Color _color;

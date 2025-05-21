@@ -81,7 +81,7 @@ bool SceneParser::parse(const std::string& filename, Scene& scene)
             if (type == "sphere") {
                 float radius;
                 o.lookup("properties").lookupValue("radius", radius);
-                scene.addPrimitive(std::make_shared<Sphere>(Vector3D(x, y, z), radius, material.get()));
+                scene.addPrimitive(std::make_shared<Sphere>(Vector3D(x, y, z), radius, material));
                 std::cout << "[Info] Added sphere at (" << x << "," << y << "," << z << "), r=" << radius << std::endl;
             } else if (type == "plane") {
                 const auto& n = o.lookup("properties").lookup("normal");
@@ -89,19 +89,19 @@ bool SceneParser::parse(const std::string& filename, Scene& scene)
                 n.lookupValue("x", nx);
                 n.lookupValue("y", ny);
                 n.lookupValue("z", nz);
-                scene.addPrimitive(std::make_shared<Plane>(Vector3D(x, y, z), Vector3D(nx, ny, nz), material.get()));
+                scene.addPrimitive(std::make_shared<Plane>(Vector3D(x, y, z), Vector3D(nx, ny, nz), material));
                 std::cout << "[Info] Added plane at (" << x << "," << y << "," << z << "), normal=(" << nx << "," << ny << "," << nz << ")" << std::endl;
             } else if (type == "cylinder") {
                 float radius, height;
                 o.lookup("properties").lookupValue("radius", radius);
                 o.lookup("properties").lookupValue("height", height);
-                scene.addPrimitive(std::make_shared<Cylinder>(Vector3D(x, y, z), radius, height, material.get()));
+                scene.addPrimitive(std::make_shared<Cylinder>(Vector3D(x, y, z), radius, height, material));
                 std::cout << "[Info] Added cylinder at (" << x << "," << y << "," << z << "), radius=" << radius << ", height=" << height << std::endl;
             } else if (type == "cone") {
                 float radius, height;
                 o.lookup("properties").lookupValue("radius", radius);
                 o.lookup("properties").lookupValue("height", height);
-                scene.addPrimitive(std::make_shared<Cone>(Vector3D(x, y, z), radius, height, material.get()));
+                scene.addPrimitive(std::make_shared<Cone>(Vector3D(x, y, z), radius, height, material));
                 std::cout << "[Info] Added cone at (" << x << "," << y << "," << z << "), radius=" << radius << ", height=" << height << std::endl;
             } else {
                 std::cerr << "[Warning] Unknown object type: " << type << std::endl;
@@ -126,7 +126,7 @@ bool SceneParser::parse(const std::string& filename, Scene& scene)
         scene.addLight(std::make_shared<DirectionalLight>(Vector3D(-1, -1, -1), 1.0f, Color(255, 255, 255)));
     }
     
-        // 6. Camera
+    // 6. Camera
     const libconfig::Setting* cams = nullptr;
     if (cfg.exists("cameras")) {
         cams = &cfg.lookup("cameras");
@@ -136,25 +136,37 @@ bool SceneParser::parse(const std::string& filename, Scene& scene)
 
     if (cams && cams->isList() && cams->getLength() > 0) {
         const auto& cam = (*cams)[0];
-        float x, y, z, lx, ly, lz, fov;
-        int w, h;
-        cam.lookupValue("position.x", x);
-        cam.lookupValue("position.y", y);
-        cam.lookupValue("position.z", z);
-        cam.lookupValue("lookAt.x", lx);
-        cam.lookupValue("lookAt.y", ly);
-        cam.lookupValue("lookAt.z", lz);
-        cam.lookupValue("fieldOfView", fov);
-        const auto& size = cam.lookup("size");
-        size.lookupValue("width", w);
-        size.lookupValue("height", h);
+        float x = 0, y = 0, z = 0, lx = 0, ly = 0, lz = -1, fov = 60.0f;
+        int w = 500, h = 500;
 
-        scene.setCamera(std::make_shared<Camera>(Vector3D(x, y, z), Vector3D(lx, ly, lz), fov, float(w) / h));
-        std::cout << "[Info] Camera loaded at (" << x << ", " << y << ", " << z << "), lookAt (" << lx << ", " << ly << ", " << lz << "), FOV " << fov << std::endl;
+        bool valid = cam.lookupValue("position.x", x)
+                && cam.lookupValue("position.y", y)
+                && cam.lookupValue("position.z", z)
+                && cam.lookupValue("lookAt.x", lx)
+                && cam.lookupValue("lookAt.y", ly)
+                && cam.lookupValue("lookAt.z", lz)
+                && cam.lookupValue("fieldOfView", fov);
+    
+        const auto& size = cam.lookup("size");
+        if (!size.lookupValue("width", w) || !size.lookupValue("height", h)) {
+            std::cerr << "[Error] Missing camera resolution (width/height)." << std::endl;
+            return false;
+        }
+
+        scene.setCamera(std::make_shared<Camera>(
+            Vector3D(x, y, z),
+            Vector3D(lx, ly, lz),
+            fov,
+            float(w) / h
+        ));
+        std::cout << "[Info] Camera loaded at (" << x << ", " << y << ", " << z
+                << "), lookAt (" << lx << ", " << ly << ", " << lz
+                << "), FOV " << fov << std::endl;
+
     } else {
         std::cerr << "[Error] No valid camera found in scene file." << std::endl;
         return false;
     }
-    
+
     return true;
 }

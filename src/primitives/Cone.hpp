@@ -15,13 +15,12 @@
 
 class Cone : public IPrimitive {
 public:
-    Cone(const Vector3D& apex, float height, float radius, const IMaterial* material);
-
+    Cone(Vector3D origin, float radius, float height, std::shared_ptr<IMaterial> material);
     std::optional<HitRecord> intersect(const Ray& ray) const override;
 
 private:
-    Vector3D _apex;
-    float _height;
+    Vector3D _origin;
     float _radius;
-    const IMaterial* _material;
+    float _height;
+    std::shared_ptr<IMaterial> _material;
 };
