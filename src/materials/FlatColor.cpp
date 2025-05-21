@@ -9,6 +9,6 @@
 
 FlatColor::FlatColor(const Color& color) : _color(color) {}
 
-Color FlatColor::shade(float intensity) const {
-    return _color * intensity;
+Color FlatColor::shade(float) const {
+    return _color;
 }

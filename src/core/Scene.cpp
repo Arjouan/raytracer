@@ -23,8 +23,6 @@ void Scene::setAmbientLight(float intensity) {
     _ambientIntensity = intensity;
 }
 
-#include "core/Scene.hpp"
-
 Color Scene::traceRay(const Ray& ray) const {
     float closestT = std::numeric_limits<float>::max();
     std::shared_ptr<IMaterial> hitMaterial = nullptr;
@@ -40,17 +38,24 @@ Color Scene::traceRay(const Ray& ray) const {
     }
 
     if (!hitMaterial)
-        return Color(0, 0, 0);
+        return Color(0, 0, 0); // fond noir
 
+    // Teinte de base (couleur du matériau)
     Color baseColor = hitMaterial->shade(1.0f);
-    Color color = baseColor * _ambientIntensity;
 
+    // Lumière ambiante (uniforme)
+    Color finalColor = baseColor * _ambientIntensity;
+
+    // Lumières directionnelles
     for (const auto& light : _lights) {
-        color = color + light->computeLighting(closestHit.point, closestHit.normal, *this);
+        Color lightColor = light->computeLighting(closestHit.point, closestHit.normal, *this);
+        finalColor = finalColor + (baseColor * lightColor);
     }
 
-    return color;
+    finalColor.clamp(); // pour éviter les débordements
+    return finalColor;
 }
+
 
 const std::vector<std::shared_ptr<IPrimitive>>& Scene::getPrimitives() const {
     return _primitives;

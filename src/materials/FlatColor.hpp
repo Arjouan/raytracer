@@ -12,8 +12,8 @@
 
 class FlatColor : public IMaterial {
 public:
-    FlatColor(const Color &color);
-    Color shade(float intensity) const override;
+    FlatColor(const Color& color);
+    Color shade(float) const override;
 
 private:
     Color _color;
