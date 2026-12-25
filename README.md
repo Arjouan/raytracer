@@ -3,6 +3,10 @@
 A C++ raytracer project (EPITECH B-OOP-400)
 Authors : Sakhr Lameiti, Ouassim Abdi, Robin Estebe, Arnaud Jouan
 
+<p align="center">
+  <img src="docs/images/spheres.webp" alt="Seven coloured spheres on a grey plane, with shadows, rendered by this raytracer" width="500">
+</p>
+
 ---
 
 ## Features
