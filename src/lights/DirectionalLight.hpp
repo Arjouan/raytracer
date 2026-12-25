@@ -13,7 +13,7 @@
 
 class DirectionalLight : public ILight {
 public:
-    DirectionalLight(const Vector3D& direction, float intensity, const Color& color = Color(255, 255, 255));
+    DirectionalLight(const Vector3D& direction, float intensity, const Color& color = Color(1, 1, 1));
     Color computeLighting(const Vector3D& point, const Vector3D& normal, const Scene& scene) const override;
 
 private:

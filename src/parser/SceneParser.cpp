@@ -18,6 +18,7 @@
 bool SceneParser::parse(const std::string& filename, Scene& scene)
 {
     libconfig::Config cfg;
+    cfg.setAutoConvert(true); // accept "5" as well as "5.0"
 
     try {
         cfg.readFile(filename.c_str());
@@ -118,12 +119,12 @@ bool SceneParser::parse(const std::string& filename, Scene& scene)
             l.lookupValue("x", x);
             l.lookupValue("y", y);
             l.lookupValue("z", z);
-            scene.addLight(std::make_shared<DirectionalLight>(Vector3D(x, y, z), 1.0f, Color(255, 255, 255)));
+            scene.addLight(std::make_shared<DirectionalLight>(Vector3D(x, y, z), 1.0f, Color(1, 1, 1)));
             std::cout << "[Info] Added directional light (" << x << "," << y << "," << z << ")" << std::endl;
         }
     } else {
         std::cout << "[Info] No directional lights found. Using default light." << std::endl;
-        scene.addLight(std::make_shared<DirectionalLight>(Vector3D(-1, -1, -1), 1.0f, Color(255, 255, 255)));
+        scene.addLight(std::make_shared<DirectionalLight>(Vector3D(-1, -1, -1), 1.0f, Color(1, 1, 1)));
     }
     
     // 6. Camera
@@ -139,17 +140,31 @@ bool SceneParser::parse(const std::string& filename, Scene& scene)
         float x = 0, y = 0, z = 0, lx = 0, ly = 0, lz = -1, fov = 60.0f;
         int w = 500, h = 500;
 
-        bool valid = cam.lookupValue("position.x", x)
-                && cam.lookupValue("position.y", y)
-                && cam.lookupValue("position.z", z)
-                && cam.lookupValue("lookAt.x", lx)
-                && cam.lookupValue("lookAt.y", ly)
-                && cam.lookupValue("lookAt.z", lz)
-                && cam.lookupValue("fieldOfView", fov);
-    
-        const auto& size = cam.lookup("size");
-        if (!size.lookupValue("width", w) || !size.lookupValue("height", h)) {
+        if (cam.exists("position")) {
+            const auto& position = cam.lookup("position");
+            position.lookupValue("x", x);
+            position.lookupValue("y", y);
+            position.lookupValue("z", z);
+        }
+        if (cam.exists("lookAt")) {
+            const auto& lookAt = cam.lookup("lookAt");
+            lookAt.lookupValue("x", lx);
+            lookAt.lookupValue("y", ly);
+            lookAt.lookupValue("z", lz);
+        }
+        cam.lookupValue("fieldOfView", fov);
+
+        if (!cam.exists("size") || !cam.lookup("size").lookupValue("width", w)
+            || !cam.lookup("size").lookupValue("height", h)) {
             std::cerr << "[Error] Missing camera resolution (width/height)." << std::endl;
+            return false;
+        }
+        if (w <= 0 || h <= 0 || fov <= 0 || fov >= 180) {
+            std::cerr << "[Error] Invalid camera resolution or field of view." << std::endl;
+            return false;
+        }
+        if (x == lx && y == ly && z == lz) {
+            std::cerr << "[Error] The camera position and lookAt must be different." << std::endl;
             return false;
         }
 
@@ -157,7 +172,8 @@ bool SceneParser::parse(const std::string& filename, Scene& scene)
             Vector3D(x, y, z),
             Vector3D(lx, ly, lz),
             fov,
-            float(w) / h
+            w,
+            h
         ));
         std::cout << "[Info] Camera loaded at (" << x << ", " << y << ", " << z
                 << "), lookAt (" << lx << ", " << ly << ", " << lz

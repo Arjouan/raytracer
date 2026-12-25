@@ -8,13 +8,16 @@
 #include "camera/Camera.hpp"
 #include <cmath>
 
-Camera::Camera(const Vector3D& position, const Vector3D& lookAt, float fov, float aspectRatio)
-    : _origin(position)
+Camera::Camera(const Vector3D& position, const Vector3D& lookAt, float fov, int width, int height)
+    : _origin(position), _width(width), _height(height)
 {
     Vector3D forward = (lookAt - position).normalize();
-    Vector3D right = forward.cross(Vector3D(0, 1, 0)).normalize();
+    // Looking straight up or down needs another reference than the vertical axis
+    Vector3D reference = std::fabs(forward.y) > 0.999f ? Vector3D(0, 0, -1) : Vector3D(0, 1, 0);
+    Vector3D right = forward.cross(reference).normalize();
     Vector3D up = right.cross(forward);
 
+    float aspectRatio = static_cast<float>(width) / height;
     float theta = fov * M_PI / 180.0f;
     float halfHeight = tan(theta / 2);
     float halfWidth = aspectRatio * halfHeight;
@@ -36,4 +39,12 @@ Ray Camera::generateRay(float u, float v) const {
 
 Vector3D Camera::getPosition() const {
     return _origin;
+}
+
+int Camera::getWidth() const {
+    return _width;
+}
+
+int Camera::getHeight() const {
+    return _height;
 }

@@ -15,7 +15,7 @@ Authors : Sakhr Lameiti, Ouassim Abdi, Robin Estebe, Arnaud Jouan
 - Supports **spheres**, **planes**, **cylinders** and **cones** as primitives
 - **Flat color** materials
 - **Directional** and **ambient** lights
-- Fixed **camera** at the origin
+- **Camera** with position, lookAt, field of view and image size
 - Outputs images in **PPM** format
 
 ---
@@ -50,7 +50,7 @@ From the `build` folder, give the program a scene file:
 ./raytracer scenes/sphere_plan.cfg
 ```
 
-The build copies every scene from `src/scenes/` into `build/scenes/`.
+The build copies every scene from `src/scenes/` into `build/scenes/`. The picture at the top of this page is `scenes/spheres.cfg`.
 
 The output image will be written as `output.ppm` in the current directory.
 
@@ -109,7 +109,8 @@ lights = {
 }
 ```
 
-For now, the camera is fixed: it sits at the origin, faces negative z, has a 60° field of view and renders 500 × 500 images. The scene file still needs a `camera` block with a `size`, but its values don't change the image yet.
+- `size` is the image size in pixels, and `fieldOfView` is the vertical angle in degrees.
+- Colours go from 0 to 255.
 
 ---
 

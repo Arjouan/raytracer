@@ -7,7 +7,6 @@
 #include <iostream>
 #include <memory>
 #include <vector>
-#include <cmath>
 
 int main(int ac, char **av)
 {
@@ -29,19 +28,17 @@ int main(int ac, char **av)
         return 84;
     }
 
-    const int width = 500;
-    const int height = 500;
-    const float fov = 60.0f;
-    const float aspectRatio = static_cast<float>(width) / height;
-
-    std::vector<Color> pixels;
-    pixels.reserve(width * height);
-
     auto camera = scene.getCamera();
     if (!camera) {
         std::cerr << "Error: no camera defined in the scene." << std::endl;
         return 84;
     }
+
+    const int width = camera->getWidth();
+    const int height = camera->getHeight();
+
+    std::vector<Color> pixels;
+    pixels.reserve(static_cast<size_t>(width) * height);
 
     Vector3D cameraPos = camera->getPosition();
     std::cout << "Camera position: " << cameraPos.x << " " << cameraPos.y << " " << cameraPos.z << std::endl;
@@ -49,11 +46,9 @@ int main(int ac, char **av)
 
     for (int y = 0; y < height; ++y) {
         for (int x = 0; x < width; ++x) {
-            float px = (2 * (x + 0.5f) / width - 1) * tan(fov * 0.5f * M_PI / 180.0f) * aspectRatio;
-            float py = (1 - 2 * (y + 0.5f) / height) * tan(fov * 0.5f * M_PI / 180.0f);
-            Vector3D dir = Vector3D(px, py, -1).normalize();
-            Ray ray(cameraPos, dir);
-            pixels.push_back(scene.traceRay(ray));
+            float u = (x + 0.5f) / width;
+            float v = 1.0f - (y + 0.5f) / height;
+            pixels.push_back(scene.traceRay(camera->generateRay(u, v)));
         }
     }
 
