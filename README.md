@@ -12,10 +12,10 @@ Authors : Sakhr Lameiti, Ouassim Abdi, Robin Estebe, Arnaud Jouan
 ## Features
 
 - **Configurable scenes** via `.cfg` files (libconfig format)
-- Supports **spheres** and **planes** as primitives
+- Supports **spheres**, **planes**, **cylinders** and **cones** as primitives
 - **Flat color** materials
 - **Directional** and **ambient** lights
-- **Camera** with position, lookAt, FOV, and resolution
+- Fixed **camera** at the origin
 - Outputs images in **PPM** format
 
 ---
@@ -23,8 +23,14 @@ Authors : Sakhr Lameiti, Ouassim Abdi, Robin Estebe, Arnaud Jouan
 ## Build Instructions
 
 1. **Install dependencies:**
+   - CMake 3.10 or newer and `pkg-config`
    - `libconfig++` (for scene parsing)
    - C++17 compiler (e.g. `g++`)
+
+   On Debian or Ubuntu:
+   ```sh
+   sudo apt install cmake make g++ pkg-config libconfig++-dev
+   ```
 
 2. **Build the project:**
    ```sh
@@ -38,17 +44,13 @@ Authors : Sakhr Lameiti, Ouassim Abdi, Robin Estebe, Arnaud Jouan
 
 ## Usage
 
-### Run with a scene file
+From the `build` folder, give the program a scene file:
 
 ```sh
-./raytracer ../src/scenes/test.cfg
+./raytracer scenes/sphere_plan.cfg
 ```
 
-### Run with the hardcoded scene
-
-```sh
-./raytracer
-```
+The build copies every scene from `src/scenes/` into `build/scenes/`.
 
 The output image will be written as `output.ppm` in the current directory.
 
@@ -56,44 +58,58 @@ The output image will be written as `output.ppm` in the current directory.
 
 ## Scene File Example
 
+This is [`src/scenes/sphere_plan.cfg`](src/scenes/sphere_plan.cfg):
+
 ```cfg
-camera : {
-    position : { x = 0; y = 0; z = 0; };
-    lookAt : { x = 0; y = 0; z = -1; };
-    fieldOfView = 60;
-    resolution : { width = 500; height = 500; };
-};
+camera = (
+    {
+        name = "Main";
+        size = { width = 500; height = 500; };
+        position = { x = 0.0; y = 0.0; z = 0.0; };
+        lookAt = { x = 0.0; y = 0.0; z = -1.0; };
+        fieldOfView = 60.0;
+    }
+)
 
-primitives : {
-    spheres = (
-        {
-            x = 0;
-            y = 0;
-            z = -100;
-            r = 30;
-            color = { r = 255; g = 0; b = 0; };
-        }
-    );
-    planes = (
-        {
-            axis = "Y";
-            position = -30;
-            color = { r = 150; g = 150; b = 150; };
-        }
-    );
-};
+materials = (
+    {
+        name = "red";
+        objectColor = { r = 255; g = 0; b = 0; };
+    },
+    {
+        name = "gray";
+        objectColor = { r = 128; g = 128; b = 128; };
+    }
+)
 
-lights : {
-    ambient = 0.2;
+objects = (
+    {
+        name = "Ball";
+        type = "sphere";
+        material = "red";
+        origin = { x = 0.0; y = 0.0; z = -10.0; };
+        properties = { radius = 3.0; };
+    },
+    {
+        name = "Ground";
+        type = "plane";
+        material = "gray";
+        origin = { x = 0.0; y = -3.0; z = 0.0; };
+        properties = {
+            normal = { x = 0.0; y = 1.0; z = 0.0; };
+        };
+    }
+)
+
+lights = {
+    ambient = 0.3;
     directional = (
-        {
-            x = -0.8;
-            y = -0.6;
-            z = -1;
-        }
+        { x = -1.0; y = -1.0; z = -1.0; }
     );
-};
+}
 ```
+
+For now, the camera is fixed: it sits at the origin, faces negative z, has a 60° field of view and renders 500 × 500 images. The scene file still needs a `camera` block with a `size`, but its values don't change the image yet.
 
 ---
 
